@@ -243,11 +243,15 @@ The results describe associations in this sample and need replication.
   \fill[white,opacity=.035] ([xshift=9.7cm,yshift=-6.8cm]current page.north west) circle (3.0cm);
   \end{tikzpicture}}
 \begin{frame}[plain]
-\vfill\centering{\color{white}\bfseries\LARGE Thank you}\par\vspace{0.5cm}
-{\color{white}\large Hoang Thi Ngoc Han}\par\vspace{0.12cm}
-{\color{white!80}\small Faculty of Data Science and Artificial Intelligence}\par
-{\color{white!80}\small National Economics University}
-\vfill
+\begin{tikzpicture}[remember picture,overlay]
+\pagedisplay{1.05cm}{2.55cm}{13cm}{\color{coverwhite}\bfseries
+  \fontsize{17.9}{21}\selectfont Thank you}
+\pagedisplay{1.05cm}{4.24cm}{13cm}{\color{coverwhite}\fontsize{9.8}{13}\selectfont
+  \textbf{Hoang Thi Ngoc Han}}
+\pagedisplay{1.05cm}{6.12cm}{13cm}{\color{coverwhite}\fontsize{7.4}{9.5}\selectfont
+  Faculty of Data Science and Artificial Intelligence\\
+  National Economics University}
+\end{tikzpicture}
 \end{frame}}
 
 \end{document}
