@@ -1,0 +1,58 @@
+name: reproduce
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  analysis:
+    name: Run analysis pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the full pipeline (tables, models, figures)
+        run: python analysis.py --data data/survey.csv --out output --paper-figs paper/figures
+
+      - name: Show the first lines of results.txt
+        run: head -n 40 output/results.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: analysis-output
+          path: output/
+
+  paper:
+    name: Compile the IEEE paper
+    needs: analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: analysis-output
+          path: output
+
+      - name: Use the freshly generated figures
+        run: cp output/fig*.png paper/figures/
+
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf

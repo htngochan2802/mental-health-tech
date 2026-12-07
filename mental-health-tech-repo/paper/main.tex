@@ -1,0 +1,325 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em X}}
+
+\begin{document}
+
+\title{Mental Health in the Technology Workplace:\\
+A Statistical Analysis of Workplace Factors\\
+and Treatment-Seeking Behavior}
+
+% TODO: replace with your own details
+\author{\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{\textit{Faculty of Data Science and Artificial Intelligence}\\
+\textit{National Economics University}\\
+Hanoi, Vietnam \\
+your.email@neu.edu.vn}
+}
+
+\maketitle
+
+\begin{abstract}
+Many technology workers who experience mental health conditions never receive treatment, and it is unclear which workplace factors are associated with seeking it. Using 1,259 responses to the Open Sourcing Mental Illness (OSMI) survey, this paper asks whether family history (RQ1) and workplace mental health support (RQ2) are associated with treatment-seeking, and it separates employees' \emph{awareness} of support from the \emph{presence} of support. The analysis combines descriptive statistics, visual exploration, a measurement check of the support items (KR-20 and exploratory factor analysis on tetrachoric correlations), chi-square tests with Cram\'er's $V$ and Fisher's exact test, and logistic regression. Respondents with a family history were far more likely to have sought treatment (74.2\% vs.\ 35.5\%; $V=0.38$; adjusted odds ratio $\approx 4.8$). Treatment-seeking was also associated with workplace support, mainly through awareness: knowing the care options an employer provides had an adjusted odds ratio of 2.5, whereas the presence of a policy added little once awareness was accounted for. Because the data are cross-sectional and self-selected, the results describe associations, not causal effects.
+\end{abstract}
+
+\begin{IEEEkeywords}
+mental health, technology workplace, treatment-seeking, chi-square test, Cram\'er's V, logistic regression, exploratory factor analysis, data visualisation
+\end{IEEEkeywords}
+
+%==========================================================
+\section{Introduction}
+Mental health conditions are common, yet a large share of affected people receive no treatment in a given year~\cite{wang2005}. Stigma and fear of negative consequences are among the factors linked to reduced help-seeking~\cite{corrigan2004,clement2015}. The workplace is one setting in which such barriers can be lowered, for example through health benefits, information about care options, assurances of confidentiality, and supportive leave policies.
+
+Since 2014, Open Sourcing Mental Illness (OSMI) has surveyed technology workers about mental health and their workplaces~\cite{osmi}. These data make it possible to ask which personal and workplace characteristics are associated with having sought treatment. Two features motivate this paper. First, personal risk factors such as family history provide a natural benchmark for judging how large workplace associations are. Second, ``workplace support'' is not one directly observed quantity. The survey records what employees \emph{say} they know about their employer's policies, so a respondent who answers ``Don't know'' may work for an employer that offers support but has not communicated it. Treating ``Don't know'' as ``No'' would blur two different things: whether support exists, and whether employees are aware of it.
+
+We analyse treatment-seeking with transparent, mostly classical methods and use visualisation at every stage: to explore the data, to explain the techniques, to validate assumptions, and to communicate findings. The contribution is a careful and reproducible analysis rather than a complex model.
+
+\subsection{Research Questions}
+\begin{itemize}
+\item \textbf{RQ1.} Is family history of mental health conditions associated with seeking treatment?
+\item \textbf{RQ2.} Is workplace mental health support associated with seeking treatment? We split this into:
+\begin{itemize}
+\item \textbf{RQ2a (awareness).} Do employees who know their employer's policies seek treatment more often than those who do not?
+\item \textbf{RQ2b (presence).} Among employees who know, does it matter whether a policy exists?
+\end{itemize}
+\end{itemize}
+We expected positive associations for RQ1 and RQ2a. We had no strong expectation for RQ2b, because a policy that is not understood or trusted may change little.
+
+%==========================================================
+\section{Data and Methods}
+
+\subsection{Data}
+The data are the OSMI Mental Health in Tech Survey~\cite{osmi}: 1,259 self-selected online responses collected between August 2014 and February 2016, with 27 variables. The outcome is \texttt{treatment} (``Have you sought treatment for a mental health condition?''; yes/no). The main predictors are \texttt{family\_history} and six workplace items: \texttt{benefits}, \texttt{care\_options}, \texttt{wellness\_program}, \texttt{seek\_help}, \texttt{anonymity}, and \texttt{leave}. Controls are age, gender, country, company size, remote work, tech-company status, and self-employment.
+% TODO: verify the exact wording of each item against the OSMI codebook and quote it in an appendix.
+
+\subsection{Data Cleaning}
+Eight ages outside 18--75 (e.g., $-1726$ and $99{,}999{,}999{,}999$) were set to missing, leaving 1,251 respondents for regression models. Gender was entered as free text with more than 40 spellings and was recoded to male, female, and other (the last has only 14 respondents and is never interpreted on its own). Countries were grouped as United States, United Kingdom, Canada, and other. The 18 missing self-employment answers were coded as ``not self-employed''. ``Don't know'' and ``Not sure'' were kept as substantive answers rather than treated as missing. The variable \texttt{work\_interfere} was excluded because it is missing for 21\% of respondents and is a consequence of having a condition rather than a predictor of seeking treatment. Four exact duplicate rows were retained because identical answers can arise independently.
+
+\subsection{Measuring Workplace Support}
+Following the measurement tradition of psychometrics, we first checked whether the six workplace items behave as one construct. Each item was dichotomised as ``supportive'' (``Yes''; for \texttt{leave}, ``very'' or ``somewhat easy''). Internal consistency was assessed with the Kuder--Richardson coefficient KR-20~\cite{kr1937},
+\begin{equation}
+\alpha_{\mathrm{KR20}}=\frac{k}{k-1}\left(1-\frac{\sum_{i=1}^{k}p_iq_i}{\sigma_X^{2}}\right),
+\end{equation}
+where $p_i$ is the proportion answering item $i$ supportively, $q_i=1-p_i$, and $\sigma_X^2$ is the variance of the total score. Sampling adequacy was checked with the Kaiser--Meyer--Olkin (KMO) index~\cite{kaiser1974} and Bartlett's test of sphericity~\cite{bartlett1950}.
+
+Pearson correlations between dichotomised items understate the association between the underlying continuous attitudes. We therefore used tetrachoric correlations, computed here with the closed-form approximation $r_t\approx\cos\!\big(\pi/(1+\sqrt{\mathrm{OR}})\big)$, where OR is the odds ratio of the item pair (with a 0.5 continuity correction); exact methods are described in~\cite{divgi1979}. Exploratory factor analysis (EFA)~\cite{fabrigar1999} used principal-axis factoring on this matrix, and the number of factors was judged from eigenvalues and a scree plot.
+
+The measurement results (Section~III-C) led to a refined operationalisation for RQ2. For the four items that describe an employer policy (\texttt{benefits}, \texttt{wellness\_program}, \texttt{seek\_help}, \texttt{anonymity}), a respondent is \emph{aware} of a policy if the answer is not ``Don't know''. Among those who are aware, the policy is \emph{present} if the answer is ``Yes''. For each respondent we count the policies known, $n_{\mathrm{aware}}\in\{0,\dots,4\}$, and the policies present, $n_{\mathrm{yes}}\in\{0,\dots,4\}$. The item \texttt{care\_options} asks whether the respondent knows the care options their employer provides; it is a knowledge item and is modelled separately as the binary variable $\mathit{knows\_care}$.
+
+\subsection{Tests of Association}
+For two categorical variables we used Pearson's chi-square test of independence~\cite{pearson1900,agresti2013},
+\begin{equation}
+\chi^2=\sum_{i,j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}},\qquad E_{ij}=\frac{n_{i\cdot}\,n_{\cdot j}}{n},
+\end{equation}
+where $O_{ij}$ and $E_{ij}$ are observed and expected counts. Because $p$-values grow with sample size, effect size was reported with Cram\'er's $V$~\cite{cramer1946},
+\begin{equation}
+V=\sqrt{\frac{\chi^2}{n\,\min(r-1,\,c-1)}},
+\end{equation}
+for $r$ rows and $c$ columns. Following Cohen~\cite{cohen1988}, $V$ values of about 0.10, 0.30, and 0.50 are read as small, medium, and large for a $2\times2$ table, with thresholds scaled by $1/\sqrt{\min(r-1,c-1)}$ for larger tables. All expected counts exceeded 5. Fisher's exact test~\cite{fisher1922} was used for $2\times2$ contrasts and small subgroups, where chi-square approximations are weakest. Across the six item-level tests, $p$-values were adjusted with Holm's procedure~\cite{holm1979}.
+
+\subsection{Logistic Regression}
+To estimate associations while holding other characteristics fixed, we fitted logistic regression models~\cite{hosmer2013},
+\begin{equation}
+\log\frac{\Pr(Y_i=1)}{1-\Pr(Y_i=1)}=\beta_0+\sum_{j=1}^{m}\beta_jx_{ij},
+\end{equation}
+where $Y_i=1$ if respondent $i$ sought treatment. The quantity $e^{\beta_j}$ is the odds ratio (OR) for a one-unit increase in $x_j$. Model M0 contains family history and the controls (age per ten years, gender, country, company size, remote work, tech company, self-employment). M4 adds $n_{\mathrm{aware}}$ and $n_{\mathrm{yes}}$. In M4, the coefficient of $n_{\mathrm{aware}}$ compares ``No'' with ``Don't know'' for each additional policy, and the coefficient of $n_{\mathrm{yes}}$ is the additional difference between ``Yes'' and ``No''. M5 adds $\mathit{knows\_care}$. Models were compared with likelihood-ratio tests and checked with variance inflation factors (VIF), the Hosmer--Lemeshow test~\cite{hl1980}, McFadden's pseudo-$R^2$, and the area under the ROC curve (AUC). Confidence intervals (CI) are 95\% Wald intervals.
+
+\subsection{Reproducibility}
+All steps are implemented in one Python script using pandas, SciPy~\cite{scipy}, and statsmodels~\cite{statsmodels}. The script, data, and README that regenerate every number and figure are submitted with this paper.
+
+%==========================================================
+\section{Results}
+
+\subsection{Sample}
+Table~\ref{tab:sample} summarises the sample. Half of the respondents (50.6\%) reported having sought treatment and 39.1\% reported a family history of mental health conditions. The sample is young (mean age 32.1, SD 7.3), mostly male, and mostly from the United States.
+
+\begin{table}[!t]
+\caption{Sample Characteristics ($n=1{,}259$)}
+\label{tab:sample}
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Characteristic & $n$ (\%) \\
+\midrule
+Sought treatment & 637 (50.6) \\
+Family history & 492 (39.1) \\
+Male & 994 (79.0) \\
+Female & 251 (19.9) \\
+Other gender & 14 (1.1) \\
+United States & 751 (59.7) \\
+United Kingdom & 185 (14.7) \\
+Canada & 72 (5.7) \\
+Other countries & 251 (19.9) \\
+Tech company & 1,031 (81.9) \\
+Remote work & 376 (29.9) \\
+Self-employed & 146 (11.6) \\
+Age, mean (SD), $n=1{,}251$ & 32.1 (7.3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: Family History and Treatment-Seeking}
+Fig.~\ref{fig:rq1} shows a large gap: 74.2\% of respondents with a family history had sought treatment, compared with 35.5\% of those without ($\chi^2(1)=179.8$, $p<.001$, $V=0.38$, a medium effect). The crude odds ratio was 5.23 (95\% CI 4.07--6.72), and Fisher's exact test agreed ($p<.001$). The pattern was consistent across gender: the odds ratio was 5.4 among men and 3.2 among women (both $p<.001$). Among the 14 respondents of other gender the estimate was 3.0 but imprecise ($p=.51$). After adjustment for age, gender, country, company size, remote work, tech-company status, and self-employment (model M0), the odds ratio was 4.87 (95\% CI 3.76--6.31), and it stayed between 4.7 and 4.9 in every later model. Restricting the sample to employees (excluding the self-employed) gave 4.94. RQ1 is therefore answered affirmatively: family history is strongly associated with treatment-seeking.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig1_rq1_family_history.png}
+\caption{Share of respondents who sought treatment by family history, with 95\% Wilson confidence intervals.}
+\label{fig:rq1}
+\end{figure}
+
+\subsection{Is ``Workplace Support'' One Construct?}
+The six dichotomised items had a KR-20 of 0.71, a KMO of 0.76, and Bartlett's test rejected an identity correlation matrix ($\chi^2(15)=1579.6$, $p<.001$). The eigenvalues of the tetrachoric matrix were 3.66, 1.05, 0.57, 0.35, 0.24, and 0.13 (Fig.~\ref{fig:efa}, left). A one-factor solution explained 55.1\% of the variance. Loadings were high for \texttt{seek\_help} (0.90), \texttt{wellness\_program} (0.88), \texttt{benefits} (0.81), \texttt{care\_options} (0.72), and \texttt{anonymity} (0.68), but only 0.29 for \texttt{leave}. The corrected item--total correlation of \texttt{leave} was 0.19 against 0.48--0.54 for the others, and removing it raised KR-20 from 0.71 to 0.75. A two-factor solution placed \texttt{leave} on a second factor, but \texttt{anonymity} reached a loading of 1.00 there, an improper solution that we do not interpret.
+
+In short, five items form a reasonably coherent construct, whereas \texttt{leave} does not belong with them. This motivated treating \texttt{leave} separately (Section III-D) and distinguishing knowledge from policy items for RQ2.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5_measurement.png}
+\caption{Measurement of workplace support. Left: scree plot of the tetrachoric correlation matrix (dotted line: eigenvalue of 1). Right: one-factor loadings.}
+\label{fig:efa}
+\end{figure*}
+
+\subsection{RQ2: Item-Level Associations}
+Each of the six workplace items was associated with treatment-seeking in a chi-square test, and all remained significant after Holm adjustment (adjusted $p<.001$ for four items and $.006$ for \texttt{wellness\_program} and \texttt{seek\_help}). The strongest associations were for \texttt{care\_options} ($V=0.27$) and \texttt{benefits} ($V=0.23$); the others were small or negligible (\texttt{leave} 0.15, \texttt{anonymity} 0.14, \texttt{wellness\_program} 0.10, \texttt{seek\_help} 0.09). Item-level plots are shown in Appendix Fig.~\ref{fig:items}.
+
+The \texttt{leave} item showed an unexpected pattern: 68.4\% of respondents who found medical leave ``very difficult'' had sought treatment, against 50.0\% of those who found it ``very easy''. This is plausible if people who have been in treatment know from experience how hard leave is, so the answer partly reflects the outcome (reverse causation). We therefore excluded \texttt{leave} from the policy analysis below. A naive six-item sum of supportive answers was positively associated with treatment (adjusted OR 1.25 per item, 95\% CI 1.16--1.35; Appendix Fig.~\ref{fig:dose}), but this index mixes policies, knowledge, and hindsight, which motivates the refinement that follows.
+
+\subsection{RQ2a and RQ2b: Awareness versus Presence}
+Table~\ref{tab:awpres} and Fig.~\ref{fig:awpres} separate the two ideas. For awareness (RQ2a), respondents who knew about a policy were more likely to have sought treatment than those who answered ``Don't know'', most clearly for \texttt{benefits} (57.1\% vs.\ 37.0\%, $V=0.19$) and \texttt{anonymity} (60.5\% vs.\ 45.3\%, $V=0.14$). For presence (RQ2b), among those who knew, a policy that existed was associated with more treatment-seeking for \texttt{benefits} (63.9\% vs.\ 48.4\%; OR 1.89), \texttt{wellness\_program} (OR 1.47), and \texttt{seek\_help} (OR 1.45), but hardly at all for \texttt{anonymity} (60.8\% vs.\ 58.5\%; OR 1.10, $p=.78$). The knowledge item \texttt{care\_options} stood apart: 69.1\% of respondents who knew their care options had sought treatment, against 41.3\% of those who said ``No'' and 39.2\% of those who were ``not sure'' ($V=0.27$).
+
+\begin{table*}[!t]
+\caption{Awareness and Presence of Policies and Treatment-Seeking (\% Who Sought Treatment)}
+\label{tab:awpres}
+\centering
+\small
+\begin{tabular}{@{}lrcrrcccrr@{}}
+\toprule
+& & \multicolumn{3}{c}{RQ2a: awareness} & \multicolumn{4}{c}{RQ2b: presence, among those aware} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+Policy item & Aware (\%) & Aware & Unaware & $V$ & $n$ & Yes & No & OR & $V$ \\
+\midrule
+\texttt{benefits}          & 67.6 & 57.1 & 37.0 & 0.19\textsuperscript{***} & 851  & 63.9 & 48.4 & 1.89\textsuperscript{***} & 0.16 \\
+\texttt{wellness\_program} & 85.1 & 51.9 & 43.1 & 0.06\textsuperscript{*}   & 1071 & 59.4 & 49.9 & 1.47\textsuperscript{*}   & 0.08 \\
+\texttt{seek\_help}        & 71.2 & 52.6 & 45.7 & 0.06\textsuperscript{*}   & 896  & 59.2 & 50.0 & 1.45\textsuperscript{*}   & 0.08 \\
+\texttt{anonymity}         & 34.9 & 60.5 & 45.3 & 0.14\textsuperscript{***} & 440  & 60.8 & 58.5 & 1.10 & 0.02 \\
+\bottomrule
+\multicolumn{10}{@{}l}{\footnotesize $^{*}p<.05$, $^{***}p<.001$ (uncorrected; chi-square for awareness, Fisher's exact test for the odds ratio).}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig6_awareness_vs_presence.png}
+\caption{Treatment-seeking by awareness (left) and by presence among those aware (right) for four employer policies. Each line connects the two groups for one item; the dotted line is the overall rate (50.6\%).}
+\label{fig:awpres}
+\end{figure*}
+
+\subsection{Multivariable Models}
+Table~\ref{tab:models} reports the adjusted models. In M4, each additional policy the respondent knew about was associated with higher odds of treatment (OR 1.26, 95\% CI 1.09--1.44, $p=.001$), while each additional policy that was present rather than absent added a smaller, borderline effect (OR 1.14, 95\% CI 0.99--1.30, $p=.07$). Adding knowledge of care options in M5 improved the model (likelihood-ratio $\chi^2(1)=33.0$, $p<.001$; AIC from 1498.7 to 1467.7). Its odds ratio was 2.54 (95\% CI 1.84--3.51), and the coefficients for $n_{\mathrm{aware}}$ (OR 1.11, $p=.15$) and $n_{\mathrm{yes}}$ (OR 1.03, $p=.69$) were no longer distinguishable from 1. Family history (OR 4.82) and gender (female OR 2.24) were stable across models (Fig.~\ref{fig:forest}). Diagnostics were acceptable: the largest VIF was 3.7, the Hosmer--Lemeshow test did not indicate lack of fit (M4 $p=.35$; M5 $p=.39$), and the AUC rose from 0.74 (M0) to 0.78 (M5).
+
+\begin{table*}[!t]
+\caption{Adjusted Odds Ratios (95\% CI) for Seeking Treatment ($n=1{,}251$)}
+\label{tab:models}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Predictor & M0: baseline & M4: + awareness, presence & M5: + knows care options \\
+\midrule
+Family history (yes)                  & 4.87 (3.76--6.31) & 4.78 (3.68--6.22) & 4.82 (3.69--6.30) \\
+Female (vs.\ male)                     & 2.36 (1.71--3.27) & 2.33 (1.68--3.25) & 2.24 (1.60--3.12) \\
+Age (per 10 years)                    & 1.31 (1.09--1.56) & 1.24 (1.03--1.48) & 1.21 (1.01--1.46) \\
+Policies known, $n_{\mathrm{aware}}$ (per item)   & --- & 1.26 (1.09--1.44) & 1.11 (0.96--1.29) \\
+Policy present vs.\ absent, $n_{\mathrm{yes}}$ (per item) & --- & 1.14 (0.99--1.30) & 1.03 (0.89--1.19) \\
+Knows care options (yes)              & --- & --- & 2.54 (1.84--3.51) \\
+\midrule
+McFadden $R^2$ / AIC / AUC            & 0.137 / 1528.7 / 0.742 & 0.157 / 1498.7 / 0.760 & 0.176 / 1467.7 / 0.775 \\
+\bottomrule
+\multicolumn{4}{@{}l}{\footnotesize All models also adjust for country, company size, remote work, tech company, and self-employment.}
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig4_forest_plot.png}
+\caption{Adjusted odds ratios (95\% CI) from model M5 on a logarithmic scale. Company size is also adjusted for; the ``other'' gender category ($n=14$) is not shown because its interval is too wide to read.}
+\label{fig:forest}
+\end{figure}
+
+%==========================================================
+\section{Discussion}
+\subsection{Findings}
+Family history was the strongest and most stable correlate of treatment-seeking: its odds ratio of about 4.8 was nearly twice the largest workplace association (2.5) and barely changed with adjustment. Possible explanations include shared risk, greater familiarity with mental health care, and less stigma in families where conditions are discussed, but these mechanisms are not tested here.
+
+For workplace support, the central result is that awareness mattered more than presence. Respondents who knew their employer's policies had higher odds of treatment, and the presence of a policy added a smaller, borderline contribution. Once respondents' knowledge of their care options was included, neither the number of policies known nor the number present added independent information. In practical terms, the data are consistent with the idea that a policy matters mostly when employees know about it and can use it. The same logic may explain why \texttt{anonymity}, known to only 35\% of respondents, shows no difference between ``Yes'' and ``No'' among those who know.
+
+\subsection{Reverse Causation and Interpretation}
+These associations should not be read as effects of workplace support. People who are in treatment have reason to learn about benefits and care options; consistent with this, treated respondents knew on average 2.79 of the four policies, compared with 2.38 among those not treated. The \texttt{leave} pattern points the same way. The data cannot separate ``knowing leads to treatment'' from ``treatment leads to knowing''. A longitudinal design or an intervention that communicates policies at random would be needed to do so.
+
+\subsection{Visualisation Choices}
+Three design choices mattered for the argument. A bar chart with confidence intervals suited the single binary comparison of RQ1. A scree plot and loading chart made the measurement decision about \texttt{leave} visible before any hypothesis test. A paired dot plot (Fig.~\ref{fig:awpres}) placed the two groups of each item on one line, so that the size of each gap, and the contrast between awareness and presence, could be compared across items without reading a table.
+
+\subsection{Limitations}
+First, the design is cross-sectional and the sample is self-selected, mostly male (79\%) and American (60\%), and collected in 2014--2016, so the results may not generalise to other workers or to today. Second, policies are self-reported, so ``present'' means \emph{perceived as present}; we cannot verify what employers actually offer. Third, items were dichotomised, and the tetrachoric correlations are an approximation, so a polychoric or confirmatory factor analysis would be stricter. Fourth, the grouping of items into ``policy'' and ``knowledge'' rests on the item wording and should be checked against the codebook. Fifth, the ``other'' gender group is too small for inference, and the free-text gender recoding involved judgement. Sixth, effect sizes in this paper are modest for workplace variables, and some significant results (e.g., \texttt{wellness\_program}) have negligible $V$; $p$-values alone would overstate their importance.
+
+%==========================================================
+\section{Conclusion}
+In this sample of technology workers, family history was strongly associated with having sought mental health treatment (RQ1; 74.2\% vs.\ 35.5\%; adjusted OR $\approx 4.8$). Workplace support was also associated with treatment-seeking (RQ2), but mainly through employees' awareness of what their employer offers (RQ2a); beyond awareness, the presence of a policy added little (RQ2b), and knowing one's care options was the strongest single workplace correlate (adjusted OR 2.5). Because these are cross-sectional associations that may partly reflect treated people learning about services, they motivate, but do not establish, the recommendation that employers communicate existing mental health resources as carefully as they provide them. Future work could use polychoric or confirmatory measurement models, newer survey waves, and designs that allow causal claims.
+
+\section*{Acknowledgment}
+% TODO: edit to describe truthfully how you used AI and what you checked yourself.
+Generative AI (Claude, Anthropic) assisted with drafting code and text. The author ran, checked, and revised the analysis and takes responsibility for the content.
+
+%==========================================================
+\begin{thebibliography}{99}
+
+\bibitem{wang2005}
+P.~S. Wang \emph{et al.}, ``Twelve-month use of mental health services in the United States: Results from the National Comorbidity Survey Replication,'' \emph{Arch. Gen. Psychiatry}, vol.~62, no.~6, pp. 629--640, 2005.
+
+\bibitem{corrigan2004}
+P.~Corrigan, ``How stigma interferes with mental health care,'' \emph{Amer. Psychologist}, vol.~59, no.~7, pp. 614--625, 2004.
+
+\bibitem{clement2015}
+S.~Clement \emph{et al.}, ``What is the impact of mental health-related stigma on help-seeking? A systematic review of quantitative and qualitative studies,'' \emph{Psychol. Med.}, vol.~45, no.~1, pp. 11--27, 2015.
+
+\bibitem{osmi}
+Open Sourcing Mental Illness (OSMI), ``Mental Health in Tech Survey,'' \url{https://osmihelp.org/research}. % TODO: add access date and the exact dataset link you used
+
+\bibitem{pearson1900}
+K.~Pearson, ``On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling,'' \emph{Philos. Mag.}, ser.~5, vol.~50, no.~302, pp. 157--175, 1900.
+
+\bibitem{agresti2013}
+A.~Agresti, \emph{Categorical Data Analysis}, 3rd ed. Hoboken, NJ, USA: Wiley, 2013.
+
+\bibitem{cramer1946}
+H.~Cram\'er, \emph{Mathematical Methods of Statistics}. Princeton, NJ, USA: Princeton Univ. Press, 1946.
+
+\bibitem{cohen1988}
+J.~Cohen, \emph{Statistical Power Analysis for the Behavioral Sciences}, 2nd ed. Hillsdale, NJ, USA: Lawrence Erlbaum, 1988.
+
+\bibitem{fisher1922}
+R.~A. Fisher, ``On the interpretation of $\chi^2$ from contingency tables, and the calculation of P,'' \emph{J. Roy. Stat. Soc.}, vol.~85, no.~1, pp. 87--94, 1922.
+
+\bibitem{holm1979}
+S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Statist.}, vol.~6, no.~2, pp. 65--70, 1979.
+
+\bibitem{kr1937}
+G.~F. Kuder and M.~W. Richardson, ``The theory of the estimation of test reliability,'' \emph{Psychometrika}, vol.~2, no.~3, pp. 151--160, 1937.
+
+\bibitem{kaiser1974}
+H.~F. Kaiser, ``An index of factorial simplicity,'' \emph{Psychometrika}, vol.~39, no.~1, pp. 31--36, 1974.
+
+\bibitem{bartlett1950}
+M.~S. Bartlett, ``Tests of significance in factor analysis,'' \emph{Brit. J. Stat. Psychol.}, vol.~3, no.~2, pp. 77--85, 1950.
+
+\bibitem{divgi1979}
+D.~R. Divgi, ``Calculation of the tetrachoric correlation coefficient,'' \emph{Psychometrika}, vol.~44, no.~2, pp. 169--172, 1979.
+
+\bibitem{fabrigar1999}
+L.~R. Fabrigar, D.~T. Wegener, R.~C. MacCallum, and E.~J. Strahan, ``Evaluating the use of exploratory factor analysis in psychological research,'' \emph{Psychol. Methods}, vol.~4, no.~3, pp. 272--299, 1999.
+
+\bibitem{hosmer2013}
+D.~W. Hosmer, S.~Lemeshow, and R.~X. Sturdivant, \emph{Applied Logistic Regression}, 3rd ed. Hoboken, NJ, USA: Wiley, 2013.
+
+\bibitem{hl1980}
+D.~W. Hosmer and S.~Lemeshow, ``Goodness of fit tests for the multiple logistic regression model,'' \emph{Commun. Stat.---Theory Methods}, vol.~9, no.~10, pp. 1043--1069, 1980.
+
+\bibitem{scipy}
+P.~Virtanen \emph{et al.}, ``SciPy 1.0: Fundamental algorithms for scientific computing in Python,'' \emph{Nature Methods}, vol.~17, pp. 261--272, 2020.
+
+\bibitem{statsmodels}
+S.~Seabold and J.~Perktold, ``Statsmodels: Econometric and statistical modeling with Python,'' in \emph{Proc. 9th Python in Science Conf.}, 2010, pp. 92--96.
+
+\end{thebibliography}
+
+%==========================================================
+\appendices
+\section{Additional Figures}
+\begin{figure*}[!h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig2_rq2_support_items.png}
+\caption{Treatment-seeking by response category for each of the six workplace items (95\% Wilson CI; dotted line: overall rate). $V$ is Cram\'er's $V$ and Holm $p$ is the adjusted $p$-value of the chi-square test.}
+\label{fig:items}
+\end{figure*}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{fig3_index_dose_response.png}
+\caption{Share who sought treatment by the number of supportive answers (left) and the number of ``Don't know'' answers (right) among the six workplace items, with 95\% Wilson CI.}
+\label{fig:dose}
+\end{figure}
+
+\end{document}

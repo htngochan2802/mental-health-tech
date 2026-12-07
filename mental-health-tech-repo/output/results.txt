@@ -1,0 +1,310 @@
+=== 1. DATA CLEANING ===
+Raw rows: 1259
+Implausible ages set to missing: 8 -> [-1726, -29, -1, 5, 8, 11, 329, 99999999999]
+Gender recoded: {'Male': 994, 'Female': 251, 'Other': 14}
+Self-employed missing (coded as not self-employed): 18
+Exact duplicate responses (ignoring timestamp): 4 (kept)
+Rows with valid age (used in regression): 1251
+
+=== 2. DESCRIPTIVE STATISTICS ===
+n = 1259; treatment-seeking: 50.6%; family history: 39.1%
+Age: mean 32.1, SD 7.3, median 31 (range 18-72)
+Gender: {'Male': 79.0, 'Female': 19.9, 'Other': 1.1}
+Country: {'United States': 59.7, 'Other': 19.9, 'United Kingdom': 14.7, 'Canada': 5.7}
+Remote work: 29.9% | Tech company: 81.9% | Self-employed: 11.6%
+Company size (%): {'6-25': 23.0, '26-100': 23.0, 'More than 1000': 22.4, '100-500': 14.0, '1-5': 12.9, '500-1000': 4.8}
+Counts: female 251 | male 994 | other 14 | US 751 | UK 185 | Canada 72 | other countries 251
+Support index (number of supportive answers, 0-6): {0: 371, 1: 301, 2: 215, 3: 145, 4: 109, 5: 63, 6: 55}
+
+=== 3. RQ1: FAMILY HISTORY AND TREATMENT-SEEKING ===
+
+--- Family history x treatment ---
+                No treatment  Treatment  % treated
+family_history                                    
+No                       495        272       35.5
+Yes                      127        365       74.2
+chi2(1) = 179.81, p = 5.325e-41, Cramer's V = 0.378 (medium); min expected count = 243.1
+Crude OR = 5.23  (95% CI 4.07-6.72)
+Fisher exact [family history x treatment]: OR = 5.23, p = 4.241e-42
+
+Stratified by gender (is the association consistent?):
+  Female n= 251  % treated FH=Yes 80.5% vs FH=No 55.9%  Fisher OR=3.24, p=3.64e-05
+  Male   n= 994  % treated FH=Yes 71.3% vs FH=No 31.5%  Fisher OR=5.42, p=5.99e-34
+  Other  n=  14  % treated FH=Yes 90.0% vs FH=No 75.0%  Fisher OR=3.00, p=0.505
+
+=== 4. MEASUREMENT: IS 'WORKPLACE SUPPORT' ONE CONSTRUCT? ===
+KR-20 reliability (6 binary 'supportive' items): 0.711
+Corrected item-total correlations:
+  benefits_yes           r_it = 0.495  | alpha if dropped = 0.656
+  care_options_yes       r_it = 0.482  | alpha if dropped = 0.660
+  wellness_program_yes   r_it = 0.525  | alpha if dropped = 0.652
+  seek_help_yes          r_it = 0.544  | alpha if dropped = 0.646
+  anonymity_yes          r_it = 0.481  | alpha if dropped = 0.660
+  leave_yes              r_it = 0.192  | alpha if dropped = 0.751
+
+Tetrachoric correlation matrix (approx.):
+                      benefits_yes  care_options_yes  wellness_program_yes  seek_help_yes  anonymity_yes  leave_yes
+benefits_yes                  1.00              0.64                  0.73           0.77           0.50       0.09
+care_options_yes              0.64              1.00                  0.56           0.59           0.60       0.21
+wellness_program_yes          0.73              0.56                  1.00           0.87           0.53       0.27
+seek_help_yes                 0.77              0.59                  0.87           1.00           0.56       0.20
+anonymity_yes                 0.50              0.60                  0.53           0.56           1.00       0.44
+leave_yes                     0.09              0.21                  0.27           0.20           0.44       1.00
+Bartlett's test: chi2 = 1579.6, p = 0; KMO = 0.757
+Eigenvalues of tetrachoric matrix: [3.66, 1.05, 0.57, 0.35, 0.24, 0.13]
+One-factor PAF loadings:
+benefits_yes            0.81
+care_options_yes        0.72
+wellness_program_yes    0.88
+seek_help_yes           0.90
+anonymity_yes           0.68
+leave_yes               0.29
+Variance explained by factor 1: 55.1%
+Two-factor PAF (varimax) loadings:
+                        F1    F2
+benefits_yes          0.82  0.24
+care_options_yes      0.57  0.42
+wellness_program_yes  0.83  0.31
+seek_help_yes         0.88  0.29
+anonymity_yes         0.30  1.00
+leave_yes             0.08  0.41
+Interpretation: F1 = employer provision/communication items; F2 = leave (and anonymity).
+
+=== 5. RQ2: WORKPLACE SUPPORT AND TREATMENT-SEEKING ===
+
+--- Employer provides MH benefits x treatment ---
+            No treatment  Treatment  % treated
+benefits                                      
+Don't know           257        151       37.0
+No                   193        181       48.4
+Yes                  172        305       63.9
+chi2(2) = 64.84, p = 8.327e-15, Cramer's V = 0.227 (small); min expected count = 184.8
+Fisher exact (Yes vs No only, DK excluded): OR = 1.89, p = 5.733e-06
+
+--- Knows care options x treatment ---
+              No treatment  Treatment  % treated
+care_options                                    
+No                     294        207       41.3
+Not sure               191        123       39.2
+Yes                    137        307       69.1
+chi2(2) = 94.76, p = 2.651e-21, Cramer's V = 0.274 (small); min expected count = 155.1
+Fisher exact (Yes vs No only, DK excluded): OR = 3.18, p = 6.882e-18
+
+--- MH discussed in wellness programme x treatment ---
+                  No treatment  Treatment  % treated
+wellness_program                                    
+Don't know                 107         81       43.1
+No                         422        420       49.9
+Yes                         93        136       59.4
+chi2(2) = 11.50, p = 0.003187, Cramer's V = 0.096 (negligible); min expected count = 92.9
+Fisher exact (Yes vs No only, DK excluded): OR = 1.47, p = 0.01124
+
+--- Employer gives resources to seek help x treatment ---
+            No treatment  Treatment  % treated
+seek_help                                     
+Don't know           197        166       45.7
+No                   323        323       50.0
+Yes                  102        148       59.2
+chi2(2) = 10.93, p = 0.004223, Cramer's V = 0.093 (negligible); min expected count = 123.5
+Fisher exact (Yes vs No only, DK excluded): OR = 1.45, p = 0.01393
+
+--- Anonymity protected when using MH resources x treatment ---
+            No treatment  Treatment  % treated
+anonymity                                     
+Don't know           448        371       45.3
+No                    27         38       58.5
+Yes                  147        228       60.8
+chi2(2) = 26.42, p = 1.83e-06, Cramer's V = 0.145 (small); min expected count = 32.1
+Fisher exact (Yes vs No only, DK excluded): OR = 1.10, p = 0.7838
+
+--- Ease of medical leave for MH x treatment ---
+                    No treatment  Treatment  % treated
+leave                                                 
+Don't know                   309        254       45.1
+Somewhat difficult            44         82       65.1
+Somewhat easy                135        131       49.2
+Very difficult                31         67       68.4
+Very easy                    103        103       50.0
+chi2(4) = 29.94, p = 5.026e-06, Cramer's V = 0.154 (small); min expected count = 48.4
+Fisher exact (Yes vs No only, DK excluded): OR = 0.49, p = 3.037e-05
+
+Summary of RQ2 item tests (Holm-adjusted across 6 tests):
+            item                                       label    chi2      p      V  min_expected  OR_yes_vs_no  p_fisher  p_holm
+        benefits               Employer provides MH benefits 64.8386 0.0000 0.2269      184.7720        1.8908    0.0000  0.0000
+    care_options                          Knows care options 94.7587 0.0000 0.2743      155.1295        3.1827    0.0000  0.0000
+wellness_program          MH discussed in wellness programme 11.4976 0.0032 0.0956       92.8801        1.4693    0.0112  0.0064
+       seek_help       Employer gives resources to seek help 10.9342 0.0042 0.0932      123.5107        1.4510    0.0139  0.0064
+       anonymity Anonymity protected when using MH resources 26.4219 0.0000 0.1449       32.1128        1.1020    0.7838  0.0000
+           leave                Ease of medical leave for MH 29.9435 0.0000 0.1542       48.4162        0.4949    0.0000  0.0000
+
+--- Support index (0-6) x treatment ---
+             No treatment  Treatment  % treated
+support_idx                                    
+0                     229        142       38.3
+1                     165        136       45.2
+2                      93        122       56.7
+3                      60         85       58.6
+4                      36         73       67.0
+5                      20         43       68.3
+6                      19         36       65.5
+chi2(6) = 57.46, p = 1.476e-10, Cramer's V = 0.214 (small); min expected count = 27.2
+Spearman correlation support index vs treatment: rho = 0.210, p = 4.62e-14
+Spearman correlation 'don't know' count vs treatment: rho = -0.187, p = 2.13e-11
+
+=== 6. LOGISTIC REGRESSION (outcome: treatment = 1) ===
+
+M0 baseline (RQ1 adjusted): n=1251, pseudo-R2 (McFadden) = 0.137, AIC = 1528.7, AUC = 0.742
+                                  OR     lo      hi      p
+Intercept                      0.255  0.111   0.584  0.001
+C(gender3)[T.Female]           2.363  1.707   3.271  0.000
+C(gender3)[T.Other]            4.990  0.946  26.324  0.058
+C(country4)[T.United Kingdom]  1.106  0.767   1.594  0.590
+C(country4)[T.Canada]          1.093  0.635   1.881  0.749
+C(country4)[T.Other]           0.668  0.478   0.933  0.018
+C(size)[T.6-25]                0.759  0.468   1.230  0.263
+C(size)[T.26-100]              0.935  0.565   1.547  0.793
+C(size)[T.100-500]             0.832  0.480   1.440  0.510
+C(size)[T.500-1000]            0.468  0.225   0.975  0.043
+C(size)[T.More than 1000]      0.797  0.472   1.345  0.395
+famhist                        4.870  3.761   6.307  0.000
+age10                          1.306  1.094   1.560  0.003
+remote                         1.016  0.760   1.359  0.914
+tech                           0.998  0.713   1.397  0.989
+selfemp                        1.038  0.639   1.688  0.880
+
+M1 + support index: n=1251, pseudo-R2 (McFadden) = 0.155, AIC = 1498.8, AUC = 0.758
+                                  OR     lo      hi      p
+Intercept                      0.208  0.089   0.484  0.000
+C(gender3)[T.Female]           2.306  1.659   3.204  0.000
+C(gender3)[T.Other]            3.884  0.779  19.356  0.098
+C(country4)[T.United Kingdom]  1.268  0.872   1.845  0.214
+C(country4)[T.Canada]          1.096  0.634   1.895  0.742
+C(country4)[T.Other]           0.734  0.522   1.032  0.075
+C(size)[T.6-25]                0.762  0.468   1.242  0.275
+C(size)[T.26-100]              0.896  0.538   1.490  0.671
+C(size)[T.100-500]             0.790  0.454   1.372  0.402
+C(size)[T.500-1000]            0.401  0.190   0.846  0.016
+C(size)[T.More than 1000]      0.625  0.365   1.070  0.087
+famhist                        4.783  3.680   6.215  0.000
+age10                          1.249  1.043   1.496  0.016
+remote                         1.050  0.781   1.411  0.746
+tech                           1.008  0.715   1.420  0.966
+selfemp                        0.944  0.577   1.544  0.820
+support_idx                    1.249  1.155   1.352  0.000
+
+M2 + support & unawareness: n=1251, pseudo-R2 (McFadden) = 0.162, AIC = 1488.8, AUC = 0.764
+                                  OR     lo      hi      p
+Intercept                      0.346  0.142   0.845  0.020
+C(gender3)[T.Female]           2.351  1.687   3.276  0.000
+C(gender3)[T.Other]            4.012  0.794  20.262  0.093
+C(country4)[T.United Kingdom]  1.148  0.784   1.681  0.478
+C(country4)[T.Canada]          1.057  0.611   1.828  0.844
+C(country4)[T.Other]           0.632  0.444   0.899  0.011
+C(size)[T.6-25]                0.797  0.489   1.297  0.361
+C(size)[T.26-100]              1.025  0.612   1.716  0.925
+C(size)[T.100-500]             0.946  0.539   1.659  0.846
+C(size)[T.500-1000]            0.503  0.235   1.077  0.077
+C(size)[T.More than 1000]      0.804  0.461   1.401  0.441
+famhist                        4.734  3.638   6.161  0.000
+age10                          1.232  1.029   1.477  0.023
+remote                         1.072  0.797   1.443  0.646
+tech                           1.050  0.742   1.486  0.783
+selfemp                        0.936  0.574   1.528  0.792
+support_idx                    1.113  1.005   1.233  0.040
+unaware_idx                    0.832  0.749   0.924  0.001
+
+LR test M1 vs M0 (support index): chi2(1) = 31.96, p = 1.575e-08
+LR test M2 vs M1 (unawareness): chi2(1) = 11.94, p = 0.0005485
+
+M3 item-level model (reference = 'No' for each item):
+                                                       OR     lo      hi      p
+Intercept                                           0.152  0.052   0.447  0.001
+C(gender3)[T.Female]                                2.195  1.560   3.089  0.000
+C(gender3)[T.Other]                                 4.311  0.746  24.897  0.102
+C(country4)[T.United Kingdom]                       1.540  1.028   2.306  0.036
+C(country4)[T.Canada]                               1.010  0.572   1.786  0.972
+C(country4)[T.Other]                                0.821  0.561   1.201  0.308
+C(size)[T.6-25]                                     0.917  0.551   1.525  0.737
+C(size)[T.26-100]                                   1.038  0.606   1.781  0.891
+C(size)[T.100-500]                                  0.931  0.515   1.682  0.812
+C(size)[T.500-1000]                                 0.501  0.227   1.109  0.088
+C(size)[T.More than 1000]                           0.764  0.424   1.380  0.373
+C(benefits, Treatment('No'))[T.Don't know]          0.980  0.654   1.468  0.923
+C(benefits, Treatment('No'))[T.Yes]                 1.727  1.114   2.676  0.015
+C(care_options, Treatment('No'))[T.Not sure]        0.866  0.611   1.227  0.419
+C(care_options, Treatment('No'))[T.Yes]             2.301  1.613   3.281  0.000
+C(wellness_program, Treatment('No'))[T.Don't know]  0.935  0.611   1.430  0.757
+C(wellness_program, Treatment('No'))[T.Yes]         0.934  0.590   1.479  0.772
+C(seek_help, Treatment('No'))[T.Don't know]         1.136  0.784   1.646  0.501
+C(seek_help, Treatment('No'))[T.Yes]                0.842  0.522   1.359  0.481
+C(anonymity, Treatment('No'))[T.Don't know]         0.985  0.520   1.865  0.962
+C(anonymity, Treatment('No'))[T.Yes]                1.204  0.615   2.354  0.588
+C(leave)[T.Somewhat difficult]                      2.032  1.264   3.265  0.003
+C(leave)[T.Somewhat easy]                           0.977  0.689   1.387  0.898
+C(leave)[T.Very difficult]                          2.532  1.476   4.345  0.001
+C(leave)[T.Very easy]                               1.015  0.685   1.502  0.942
+famhist                                             4.751  3.622   6.232  0.000
+age10                                               1.204  1.000   1.450  0.050
+remote                                              1.068  0.786   1.451  0.674
+tech                                                1.038  0.727   1.484  0.837
+selfemp                                             0.935  0.563   1.553  0.794
+
+VIF (M1, intercept excluded):
+C(gender3)[T.Female]             1.08
+C(gender3)[T.Other]              1.02
+C(country4)[T.United Kingdom]    1.16
+C(country4)[T.Canada]            1.07
+C(country4)[T.Other]             1.20
+C(size)[T.6-25]                  2.86
+C(size)[T.26-100]                3.09
+C(size)[T.100-500]               2.46
+C(size)[T.500-1000]              1.61
+C(size)[T.More than 1000]        3.34
+famhist                          1.05
+age10                            1.12
+remote                           1.19
+tech                             1.10
+selfemp                          1.64
+support_idx                      1.14
+
+Hosmer-Lemeshow (M1): chi2 = 6.62, p = 0.579
+
+Robustness (employees only, n=1109): famhist OR = 4.94, support_idx OR = 1.28 (p=7.38e-09)
+
+=== 6b. REFINED RQ2: AWARENESS vs PRESENCE (4 policy items) ===
+            item  pct_aware  treat_aware  treat_unaware  V_awareness  p_awareness  n_known  treat_yes  treat_no  V_presence  OR_presence  p_presence_fisher
+        benefits     67.593       57.109         37.010        0.188        0.000      851     63.941    48.396       0.156        1.891              0.000
+wellness_program     85.068       51.914         43.085        0.063        0.026     1071     59.389    49.881       0.078        1.469              0.011
+       seek_help     71.168       52.567         45.730        0.062        0.028      896     59.200    50.000       0.083        1.451              0.014
+       anonymity     34.948       60.455         45.299        0.145        0.000      440     60.800    58.462       0.017        1.102              0.784
+
+M5: M4 + knows_care (care_options == 'Yes')
+               OR     lo     hi      p
+famhist     4.822  3.694  6.296  0.000
+n_aware     1.113  0.964  1.286  0.145
+n_yes       1.030  0.891  1.190  0.693
+knows_care  2.543  1.843  3.509  0.000
+LR test knows_care: chi2(1) = 33.04, p = 9.03e-09
+Joint LR test (n_aware + n_yes | knows_care): chi2(2) = 3.83, p = 0.148
+M_kc (knows_care only): knows_care OR = 2.99, AIC = 1467.5
+Corr(n_aware,n_yes) = 0.52; Corr(n_aware,knows_care) = 0.48; Corr(n_yes,knows_care) = 0.50
+
+M4: n_aware = 'No' vs "Don't know" per item ; n_yes = extra effect of 'Yes' vs 'No' per item
+            OR     lo     hi      p
+famhist  4.784  3.680  6.220  0.000
+n_aware  1.255  1.094  1.440  0.001
+n_yes    1.135  0.988  1.304  0.072
+M4: n=1251, McFadden R2=0.157, AIC=1498.7, AUC=0.760, Hosmer-Lemeshow chi2=8.90 (p=0.351)
+M5: n=1251, McFadden R2=0.176, AIC=1467.7, AUC=0.775, Hosmer-Lemeshow chi2=8.43 (p=0.392)
+Selected M4 covariates:
+                         OR     lo     hi      p
+C(gender3)[T.Female]  2.333  1.678  3.245  0.000
+age10                 1.237  1.033  1.481  0.021
+Selected M5 covariates:
+                         OR     lo     hi      p
+C(gender3)[T.Female]  2.235  1.599  3.122  0.000
+age10                 1.212  1.010  1.456  0.039
+Max VIF (M5): 3.68
+Mean number of policies known (0-4): treated 2.79 vs not treated 2.38
+
+Done. Figures saved in ./output
