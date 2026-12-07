@@ -1,0 +1,195 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{ragged2e}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{violet}\small$\blacktriangleright$}
+\definecolor{navy}{HTML}{07365A}
+\definecolor{purple}{HTML}{7052F5}
+\definecolor{pale}{HTML}{F3F5FA}
+\definecolor{lavender}{HTML}{EEE9FF}
+\definecolor{ink}{HTML}{172334}
+\definecolor{muted}{HTML}{536477}
+\setbeamercolor{normal text}{fg=ink,bg=pale}
+\setbeamercolor{frametitle}{fg=navy,bg=pale}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{frametitle}{\vspace{0.22cm}\insertframetitle\par\vspace{0.12cm}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{\hspace{0.55cm}\color{navy}\scriptsize FDA NEU\hfill\color{muted}\scriptsize\insertframenumber/12\hspace{0.55cm}}\vspace{0.23cm}}
+\setbeamersize{text margin left=0.75cm,text margin right=0.75cm}
+\newcommand{\card}[3]{\begin{beamercolorbox}[wd=#1,rounded=true,sep=0.12cm]{block body}\colorbox{purple}{\parbox{\dimexpr#1-2\fboxsep}{\color{white}\bfseries\strut #2}}\par\vspace{0.06cm}\colorbox{lavender}{\parbox{\dimexpr#1-2\fboxsep}{\vspace{0.04cm}#3\vspace{0.04cm}}}\end{beamercolorbox}}
+\newcommand{\metric}[2]{\begin{center}{\color{purple}\bfseries\LARGE #1}\par\vspace{0.05cm}{\small #2}\end{center}}
+\title{Mental Health in the Technology Workplace}
+\author{Hoang Thi Ngoc Han}
+\date{8 December 2026}
+
+\begin{document}
+
+% 1 — cover
+{\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+\vspace{0.4cm}
+{\color{white}\bfseries\LARGE Mental Health in the Technology Workplace}\par
+\vspace{0.17cm}{\color{white}\large A statistical analysis of workplace factors and treatment-seeking behavior}\par
+\vspace{0.18cm}{\color{white!82}\small Family history, policy awareness, and perceived support}\par
+\vspace{0.75cm}
+{\color{white}\bfseries Hoang Thi Ngoc Han}\par
+{\color{white!85}\small Final Individual Project \quad | \quad 8 December 2026}\par
+\vspace{0.24cm}{\color{white!85}\small Faculty of Data Science and Artificial Intelligence}\par
+{\color{white!85}\small National Economics University \quad | \quad Vietnam}\par
+\vfill
+{\color{white!65}\scriptsize OSMI Mental Health in Tech Survey \quad • \quad Observational analysis}
+\end{frame}}
+
+% 2 — research questions
+\begin{frame}{Three research questions}
+\vspace{0.15cm}
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}\card{\linewidth}{RQ1 \quad Explore}{Is family history associated with treatment-seeking?}
+\column{.32\textwidth}\card{\linewidth}{RQ2a \quad Awareness}{Do employees who know about workplace support seek treatment more often?}
+\column{.32\textwidth}\card{\linewidth}{RQ2b \quad Presence}{Among employees who know, does a policy being present matter?}
+\end{columns}
+\vspace{0.5cm}
+\begin{center}{\color{navy}\bfseries The strongest workplace signal is knowledge of care options.}\par
+\vspace{0.08cm}Once that knowledge is considered, policy counts add little independent association.
+\end{center}
+\end{frame}
+
+% 3 — dataset
+\begin{frame}{Checking the raw data}
+\vspace{0.35cm}
+\begin{columns}[T,onlytextwidth]
+\column{.24\textwidth}\metric{1,259}{survey responses}
+\column{.24\textwidth}\metric{27}{survey variables}
+\column{.24\textwidth}\metric{50.6\%}{reported treatment-seeking}
+\column{.24\textwidth}\metric{39.1\%}{reported family history}
+\end{columns}
+\vspace{0.25cm}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Who answered?}\par\vspace{0.12cm}
+79\% male \quad • \quad 20\% female\par
+60\% United States \quad • \quad 15\% United Kingdom\par
+Mean age 32.1 years (SD 7.3; valid age n=1,251)
+\column{.48\textwidth}
+\textbf{Cleaning notes}\par\vspace{0.12cm}
+8 implausible ages set to missing for regression\par
+4 exact duplicate responses retained\par
+“Don't know” kept as an informative answer
+\end{columns}
+\vfill
+{\scriptsize Self-selected online survey collected Aug 2014–Feb 2016; figures describe this sample.}
+\end{frame}
+
+% 4 — RQ1
+\begin{frame}{Family history is strongly associated with treatment-seeking}
+\begin{columns}[c,onlytextwidth]
+\column{.61\textwidth}\centering
+\includegraphics[width=\linewidth,height=6.0cm,keepaspectratio]{../output/fig1_rq1_family_history.png}
+\column{.35\textwidth}
+\metric{4.87}{adjusted odds ratio}\par
+\begin{center}95\% CI 3.76–6.31\par\vspace{0.18cm}\small Adjusted for age, gender, country, company size, remote work, tech-company status, and self-employment.\end{center}
+\end{columns}
+\vspace{-0.1cm}{\scriptsize Association remains similar in the employee-only analysis (OR 4.94).}
+\end{frame}
+
+% 5 — section title
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\vfill\centering{\color{navy}\bfseries\LARGE From workplace responses to interpretable signals}\par
+\vspace{0.3cm}{\color{muted}Separate what employees know from what they report is available.}\vfill
+\end{frame}}
+
+% 6 — measurement
+\begin{frame}{Six survey items do not form one simple support score}
+\begin{columns}[c,onlytextwidth]
+\column{.63\textwidth}\centering
+\includegraphics[width=\linewidth,height=5.6cm,keepaspectratio]{../output/fig5_measurement.png}
+\column{.34\textwidth}
+\metric{0.71}{KR-20 reliability}\par
+\small\textbf{Five items} load reasonably on one factor.\par\vspace{0.16cm}
+\textbf{Medical leave} loads weakly (0.29); removing it raises KR-20 to 0.75.\par\vspace{0.16cm}
+So the refined policy analysis uses four workplace policy items and models care knowledge separately.
+\end{columns}
+\end{frame}
+
+% 7 — RQ2
+\begin{frame}{Awareness and policy presence show different patterns}
+\centering\includegraphics[width=.94\textwidth,height=5.15cm,keepaspectratio]{../output/fig6_awareness_vs_presence.png}
+\vspace{0.04cm}
+\begin{center}\small Knowing benefits: 57.1\% vs 37.0\% sought treatment.\quad
+Among those aware, benefits present: 63.9\% vs 48.4\%.\end{center}
+\end{frame}
+
+% 8 — model
+\begin{frame}{Care knowledge has the clearest adjusted workplace association}
+\begin{columns}[c,onlytextwidth]
+\column{.58\textwidth}\centering
+\includegraphics[width=\linewidth,height=5.8cm,keepaspectratio]{../output/fig4_forest_plot.png}
+\column{.39\textwidth}
+\card{\linewidth}{M5 \quad Adjusted model}{\textbf{Knows care options}\par OR 2.54 (95\% CI 1.84–3.51)\par\vspace{0.12cm}\textbf{Family history}\par OR 4.82 (95\% CI 3.69–6.30)}
+\vspace{0.22cm}\small n=1,251 \quad • \quad AUC=0.775\par
+M5 adds care knowledge to the model with demographic and workplace controls.
+\end{columns}
+\end{frame}
+
+% 9 — model comparison
+\begin{frame}{Policy counts add little after care knowledge is included}
+\vspace{0.15cm}
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}cc}
+\toprule
+\textbf{Signal (per additional item)} & \textbf{M4} & \textbf{M5}\tabularnewline
+\midrule
+Policies the employee knows about & 1.26 (1.09–1.44) & 1.11 (0.96–1.29)\tabularnewline
+Policies reported as present & 1.14 (0.99–1.30) & 1.03 (0.89–1.19)\tabularnewline
+Knows care options & — & 2.54 (1.84–3.51)\tabularnewline
+\bottomrule
+\end{tabular}
+\vspace{0.45cm}
+\begin{center}{\color{navy}\bfseries Adding care knowledge improves model fit}\par
+Likelihood-ratio $\chi^2(1)=33.04$, $p<.001$ \quad • \quad AIC 1498.7 $\rightarrow$ 1467.7\end{center}
+\vspace{0.22cm}{\scriptsize Entries are odds ratios with 95\% confidence intervals. M5 adjusts for the same covariates as M4.}
+\end{frame}
+
+% 10 — limitations
+\begin{frame}{What these data can—and cannot—tell us}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\card{\linewidth}{What we observe}{Family history is strongly associated with treatment-seeking.\par\vspace{0.1cm}Care knowledge tracks treatment-seeking more clearly than the count of policies reported as present.}
+\column{.48\textwidth}\card{\linewidth}{Limits on interpretation}{Cross-sectional, self-selected online sample.\par\vspace{0.1cm}Policy presence is employee-reported.\par\vspace{0.1cm}Reverse direction is plausible: treatment may lead people to learn about care options.\par\vspace{0.1cm}Associations are not causal effects.}
+\end{columns}
+\vspace{0.42cm}\begin{center}\small A longitudinal study or a randomized policy-communication intervention could test direction.\end{center}
+\end{frame}
+
+% 11 — summary
+\begin{frame}{Conclusion and limitations}
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+{\color{navy}\bfseries Main findings}\par\vspace{0.12cm}
+Family history has the largest, most stable association (adjusted OR 4.87).\par\vspace{0.14cm}
+Knowing care options is associated with treatment-seeking (adjusted OR 2.54).\par\vspace{0.14cm}
+Policy presence contributes little after awareness and care knowledge are considered.
+\column{.43\textwidth}
+{\color{navy}\bfseries Scope}\par\vspace{0.12cm}
+Self-selected OSMI survey, n=1,259; data collected 2014–2016.\par\vspace{0.14cm}
+The results describe associations in this sample and need replication.
+\end{columns}
+\vfill{\scriptsize Source: OSMI Mental Health in Tech Survey. Analysis and figures are reproducible from the project repository.}
+\end{frame}
+
+% 12 — thank you
+{\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+\vfill\centering{\color{white}\bfseries\LARGE Thank you}\par\vspace{0.5cm}
+{\color{white}\large Hoang Thi Ngoc Han}\par\vspace{0.12cm}
+{\color{white!80}\small Faculty of Data Science and Artificial Intelligence}\par
+{\color{white!80}\small National Economics University}
+\vfill
+\end{frame}}
+
+\end{document}
